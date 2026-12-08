@@ -165,6 +165,7 @@ static bool is_ignored_symbol(const char *name, char type)
 		"default_non_root_profile.0",
 		"default_root_profile",
 		"disable_seccomp",
+		"do_check_fastbootd",
 		"do_check_safemode",
 		"do_disable_escape_to_root",
 		"do_get_allow_list",
@@ -322,6 +323,7 @@ static bool is_ignored_symbol(const char *name, char type)
 		"ksu_install_su_fd",
 		"ksu_install_sulog_fd",
 		"ksu_ioctl_handlers",
+		"ksu_is_fastbootd_requested",
 		"ksu_is_init_rc_hook_enabled",
 		"ksu_is_input_hook_enabled",
 		"ksu_is_safe_mode",
@@ -609,14 +611,13 @@ static bool is_ignored_symbol(const char *name, char type)
 		"throne_tracker_mutex",
 		"track_throne",
 		"volumedown_pressed_count",
-		"susfs_fake_bootconfig_value",
-		"susfs_bootconfig_fake_list",
+		"volumeup_pressed_count",
 		NULL
 	};
 
 	if (ksu_susfs_symbol_hide)
 		for (p = ksu_susfs_prefixes; *p; p++)
-			if (!strncmp(name, *p, strlen(*p)))
+			if (!strcmp(name, *p))
 				return true;
 
 	if (type == 'u' || type == 'n')
