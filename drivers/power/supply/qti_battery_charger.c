@@ -34,7 +34,6 @@ static int blank_state = 0, sec_blank_state = 1;
 #endif
 
 #include "qti_battery_charger.h"
-#include "qti_battery_charger_zeus_xm.h"
 
 ATOMIC_NOTIFIER_HEAD(pen_charge_state_notifier);
 ATOMIC_NOTIFIER_HEAD(current_battery_level_notifier);
@@ -234,46 +233,12 @@ int battery_chg_write(struct battery_chg_dev *bcdev, void *data,
 	return rc;
 }
 
-/*
- * Xiaomi property ids are plain indexes into the ADSP firmware's own
- * table. The kernel enum follows newer devices; the zeus firmware lacks
- * several entries (e.g. BATTERY_ADAPT_POWER_MATCH, THERMAL_BOARD_TEMP),
- * so every id after them was shifted. Reads came back from the wrong
- * property (real_type stayed Unknown, no 120W) and writes landed in fuel
- * gauge properties (smart_batt -> FG1_RSOC, fake_cycle -> FG1_SOC).
- * Translate to the firmware id and drop properties the firmware lacks.
- */
-int xm_prop_to_fw(struct battery_chg_dev *bcdev,
-			 struct psy_state *pst, u32 *prop_id)
-{
-	if (!bcdev->xm_fw_map || pst != &bcdev->psy_list[PSY_TYPE_XM])
-		return 0;
-	if (*prop_id >= XM_PROP_MAX || !bcdev->xm_fw_map[*prop_id])
-		return -EOPNOTSUPP;
-	*prop_id = bcdev->xm_fw_map[*prop_id] - 1;
-	return 0;
-}
-
-static int xm_prop_from_fw(struct battery_chg_dev *bcdev, u32 fw_id)
-{
-	u32 i;
-
-	if (!bcdev->xm_fw_map)
-		return fw_id;
-	for (i = 0; i < XM_PROP_MAX; i++)
-		if (bcdev->xm_fw_map[i] == fw_id + 1)
-			return i;
-	return -EINVAL;
-}
-
 int write_property_id(struct battery_chg_dev *bcdev,
 			struct psy_state *pst, u32 prop_id, u32 val)
 {
 	struct battery_charger_req_msg req_msg = { { 0 } };
 
 	if (prop_id >= pst->prop_count)
-		return -EOPNOTSUPP;
-	if (xm_prop_to_fw(bcdev, pst, &prop_id))
 		return -EOPNOTSUPP;
 
 	req_msg.property_id = prop_id;
@@ -296,8 +261,6 @@ int read_property_id(struct battery_chg_dev *bcdev,
 	struct battery_charger_req_msg req_msg = { { 0 } };
 
 	if (prop_id >= pst->prop_count)
-		return -EOPNOTSUPP;
-	if (xm_prop_to_fw(bcdev, pst, &prop_id))
 		return -EOPNOTSUPP;
 
 	req_msg.property_id = prop_id;
@@ -607,11 +570,8 @@ static void handle_message(struct battery_chg_dev *bcdev, void *data,
 			}
 			break;
 		}
-		if (validate_message(bcdev, resp_msg, len)) {
-			int id = xm_prop_from_fw(bcdev, resp_msg->property_id);
-
-			if (id >= 0 && id < pst->prop_count)
-				pst->prop[id] = resp_msg->value;
+		if (validate_message(bcdev, resp_msg, len) && resp_msg->property_id < pst->prop_count) {
+			pst->prop[resp_msg->property_id] = resp_msg->value;
 			ack_set = true;
 		}
 		break;
@@ -3331,15 +3291,6 @@ static int battery_chg_probe(struct platform_device *pdev)
 	bcdev->psy_list[PSY_TYPE_WLS].opcode_get = BC_WLS_STATUS_GET;
 	bcdev->psy_list[PSY_TYPE_WLS].opcode_set = BC_WLS_STATUS_SET;
 	bcdev->psy_list[PSY_TYPE_XM].map = xm_prop_map;
-	{
-		const char *model = NULL;
-
-		if (!of_property_read_string(of_root, "model", &model) &&
-		    model && strstr(model, "Zeus")) {
-			bcdev->xm_fw_map = xm_prop_fw_zeus;
-			pr_info("using zeus xm property id map\n");
-		}
-	}
 	bcdev->psy_list[PSY_TYPE_XM].prop_count = XM_PROP_MAX;
 	bcdev->psy_list[PSY_TYPE_XM].opcode_get = BC_XM_STATUS_GET;
 	bcdev->psy_list[PSY_TYPE_XM].opcode_set = BC_XM_STATUS_SET;
