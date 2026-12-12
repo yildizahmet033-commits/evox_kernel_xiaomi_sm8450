@@ -382,6 +382,8 @@ static ssize_t wls_debug_store(const struct class *c,
 	int rc;
 
 	req_msg.property_id = XM_PROP_CHG_DEBUG;
+	if (xm_prop_to_fw(bcdev, pst, &req_msg.property_id))
+		return -EOPNOTSUPP;
 	req_msg.type = CHG_WLS_DEBUG;
 	req_msg.hdr.owner = MSG_OWNER_BC;
 	req_msg.hdr.type = MSG_TYPE_REQ_RESP;
@@ -406,6 +408,8 @@ static ssize_t wls_debug_show(const struct class *c,
 	int rc;
 
 	req_msg.property_id = XM_PROP_CHG_DEBUG;
+	if (xm_prop_to_fw(bcdev, pst, &req_msg.property_id))
+		return -EOPNOTSUPP;
 	req_msg.type = CHG_WLS_DEBUG;
 	req_msg.hdr.owner = MSG_OWNER_BC;
 	req_msg.hdr.type = MSG_TYPE_REQ_RESP;
@@ -3244,6 +3248,8 @@ static ssize_t batt_sn_show(const struct class *c, const struct class_attribute 
 	int rc;
 
 	req_msg.property_id = XM_PROP_CHG_DEBUG;
+	if (xm_prop_to_fw(bcdev, pst, &req_msg.property_id))
+		return -EOPNOTSUPP;
 	req_msg.type = CHG_BATT_SN_CODE;
 	req_msg.hdr.owner = MSG_OWNER_BC;
 	req_msg.hdr.type = MSG_TYPE_REQ_RESP;
