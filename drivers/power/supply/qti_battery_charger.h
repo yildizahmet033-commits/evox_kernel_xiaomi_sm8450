@@ -625,6 +625,7 @@ struct battery_chg_dev {
 	u32				thermal_fcc_step;
 	bool				restrict_chg_en;
 	bool				bypass_requested;
+	const u8			*xm_fw_map;
 	u8				chg_ctrl_start_thr;
 	u8				chg_ctrl_end_thr;
 	bool				chg_ctrl_en;
@@ -678,5 +679,6 @@ enum charger_notifier_events {
 
 extern struct srcu_notifier_head charger_notifier;
 extern int charger_reg_notifier(struct notifier_block *nb);
+int xm_prop_to_fw(struct battery_chg_dev *bcdev, struct psy_state *pst, u32 *prop_id);
 extern int charger_unreg_notifier(struct notifier_block *nb);
 extern int charger_notifier_call_cnain(unsigned long event,int val);
