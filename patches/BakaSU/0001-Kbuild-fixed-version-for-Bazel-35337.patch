@@ -1,0 +1,46 @@
+From e647987b37f9b6e8ed6b64c9a7a3685a91a93bc6 Mon Sep 17 00:00:00 2001
+From: Ahmet033 <261602157+yildizahmet033-commits@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 12:45:59 +0300
+Subject: [PATCH] =?UTF-8?q?Kbuild:=20bazel=20i=C3=A7in=20git=20olmadan=20s?=
+ =?UTF-8?q?abit=20s=C3=BCr=C3=BCm=20(35337,=2007ca95c7)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ kernel/Kbuild | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/Kbuild b/kernel/Kbuild
+index c21c745e..076a317c 100644
+--- a/kernel/Kbuild
++++ b/kernel/Kbuild
+@@ -69,7 +69,7 @@ ifeq ($(LOCAL_GIT_EXISTS),0)
+ $(info -- Can't find $(REPO_NAME) git submodule!)
+ $(info -- If you are using bazel to build this kernel,)
+ $(info -- Please go to Kbuild and change KSU_SRC to the absolute path of the KSU kernel folder.)
+-$(error You should use $(REPO_NAME) as a git submodule instead of copying code directly)
++$(info -- bazel: sabit surum kullaniliyor)
+ endif
+ 
+ ifdef KBUILD_EXTMOD
+@@ -77,11 +77,15 @@ include $(KSU_SRC)/tools/ddk_compatible.mk
+ endif
+ 
+ $(shell cd $(KSU_SRC); [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow)
++ifeq ($(LOCAL_GIT_EXISTS),0)
++KSU_LOCAL_VERSION := 4637
++else
+ KSU_LOCAL_VERSION := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-list --count HEAD)
++endif
+ KSU_VERSION := $(shell expr 30000 + $(KSU_LOCAL_VERSION) + 700)
+ 
+ KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v4.1.0")
+-KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
++KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "07ca95c7")
+ ifneq ($(shell cd $(KSU_SRC); $(GIT_BIN) diff-index --quiet HEAD; echo $$?),0)
+ KSU_COMMIT_SHA  := $(KSU_COMMIT_SHA)-dirty
+ endif
+-- 
+2.56.1
+
