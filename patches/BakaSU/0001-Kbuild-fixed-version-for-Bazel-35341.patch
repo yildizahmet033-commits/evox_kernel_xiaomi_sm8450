@@ -1,18 +1,18 @@
-From e647987b37f9b6e8ed6b64c9a7a3685a91a93bc6 Mon Sep 17 00:00:00 2001
+From bd601d0ebb693e30ee738a5475f89175c5914567 Mon Sep 17 00:00:00 2001
 From: Ahmet033 <261602157+yildizahmet033-commits@users.noreply.github.com>
-Date: Sat, 19 Dec 2026 12:45:59 +0300
-Subject: [PATCH] =?UTF-8?q?Kbuild:=20bazel=20i=C3=A7in=20git=20olmadan=20s?=
- =?UTF-8?q?abit=20s=C3=BCr=C3=BCm=20(35337,=2007ca95c7)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
+Date: Sat, 19 Dec 2026 19:23:01 +0300
+Subject: [PATCH] Kbuild: Use a fixed version for Bazel (35341, v1.0.0)
 
+Bazel builds without the git history, so set the version code, the tag and
+the commit of BakaSU v1.0.0 (5a0e8dd6) by hand.
+
+Assisted-by: LLM
 ---
- kernel/Kbuild | 8 ++++++--
- 1 file changed, 6 insertions(+), 2 deletions(-)
+ kernel/Kbuild | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
 
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index c21c745e..076a317c 100644
+index c21c745e..fa7be6c0 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -69,7 +69,7 @@ ifeq ($(LOCAL_GIT_EXISTS),0)
@@ -29,15 +29,16 @@ index c21c745e..076a317c 100644
  
  $(shell cd $(KSU_SRC); [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow)
 +ifeq ($(LOCAL_GIT_EXISTS),0)
-+KSU_LOCAL_VERSION := 4637
++KSU_LOCAL_VERSION := 4641
 +else
  KSU_LOCAL_VERSION := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-list --count HEAD)
 +endif
  KSU_VERSION := $(shell expr 30000 + $(KSU_LOCAL_VERSION) + 700)
  
- KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v4.1.0")
+-KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v4.1.0")
 -KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
-+KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "07ca95c7")
++KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v1.0.0")
++KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "5a0e8dd6")
  ifneq ($(shell cd $(KSU_SRC); $(GIT_BIN) diff-index --quiet HEAD; echo $$?),0)
  KSU_COMMIT_SHA  := $(KSU_COMMIT_SHA)-dirty
  endif
