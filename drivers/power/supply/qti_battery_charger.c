@@ -1862,8 +1862,7 @@ static void battery_chg_subsys_up_work(struct work_struct *work)
 	 */
 	msleep(200);
 
-	/* last_fcc_ua is 0 while charging is disabled, restore that as well */
-	if (bcdev->last_fcc_ua || bcdev->restrict_chg_en) {
+	if (bcdev->last_fcc_ua) {
 		rc = __battery_psy_set_charge_current(bcdev,
 				bcdev->last_fcc_ua);
 		if (rc < 0)
